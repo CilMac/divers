@@ -157,7 +157,7 @@ body{--z:color-mix(in srgb,var(--p) 42%,#fff);--hv:color-mix(in srgb,var(--p) 80
 <li><b>Neutralité :</b> les couleurs des graphiques ne désignent aucun parti. Aucune note, aucune consigne de vote.</li>
 </ul>
 <p>Autres comparateurs utiles : <a href="https://dechiffrer2027.fr/">Déchiffrer 2027</a>, <a href="https://presidentielle-2027-comparatif.netlify.app/">Comparatif présidentielle 2027</a>, <a href="https://www.comprendrelapolitique.fr/programme-2027.html">Comprendre la politique</a>, <a href="https://lcp.fr/dossiers/presidentielle-2027-434148">dossier LCP</a>.</p>
-</div></div><p class="sg">par CilMac et Claude Opus 5.6<br>Dernière modification : <time id="maj" datetime="2026-12-31T14:02+01:00">31 décembre 2026 à 14 h 02</time><br><span id="ec" hidden></span></p></section>
+</div></div><p class="sg">par CilMac et Claude Opus 5.6<br>Dernière modification : <time id="maj" datetime="2026-12-31T14:14+01:00">31 décembre 2026 à 14 h 14</time></p></section>
 </main>
 <script>
 {
@@ -665,16 +665,16 @@ const DG=$("dg");$("mj").onclick=()=>{DG.showModal()};$("dx").onclick=()=>DG.clo
 $("vc").addEventListener("click",()=>{posL=null;$("voirP").open=true;$("main").scrollTop=0});
 // iPhone, appli de l'écran d'accueil : après la fermeture d'un lien externe, iOS garde une hauteur de page trop petite
 // (bug WebKit 244264, la rotation la rétablit). Rien au lancement : iOS y annonce brièvement une hauteur trop grande.
-// Dès qu'on touche un lien externe, la page fige sa hauteur du moment, et la garde jusqu'à la prochaine rotation.
-if(navigator.standalone===true){let bon=null,T=[],J="",no=0;const vp=document.querySelector('meta[name=viewport]'),vc=vp.content,rt=document.documentElement;
+// Vérifié sur l'iPhone de CilMac le 31/12/2026 (812 points au départ, 682 au retour, puis 812). Dès qu'on touche un lien externe, la page fige sa hauteur du moment, et la garde jusqu'à la prochaine rotation.
+if(navigator.standalone===true){let bon=null,T=[];const vp=document.querySelector('meta[name=viewport]'),vc=vp.content,rt=document.documentElement;
 const saisie=()=>!!(document.activeElement&&document.activeElement.matches("input:not([type=checkbox]),textarea,select")),zoom=()=>!!(window.visualViewport&&Math.abs(visualViewport.scale-1)>.01);
-const note=t=>{J+=t;const e=$("ec");e.hidden=false;e.textContent=J},court=()=>bon&&innerWidth===bon.w&&bon.h-innerHeight>4&&!saisie()&&!zoom();
-const recale=n=>{if(document.hidden||!bon||saisie()||zoom())return;if(scrollY||scrollX){note(", glissé "+Math.round(scrollY));scrollTo(0,0)}
-if(n===0){note(", retour "+innerHeight);if(court()){const y=$("main").scrollTop;document.body.style.display="none";void document.body.offsetHeight;document.body.style.display="";$("main").scrollTop=y;note(", a "+innerHeight)}}
-else if(n===1&&court()){vp.content=vc+",viewport-fit=cover";requestAnimationFrame(()=>{vp.content=vc;setTimeout(()=>note(", b "+innerHeight),150)})}};
+const court=()=>bon&&innerWidth===bon.w&&bon.h-innerHeight>4&&!saisie()&&!zoom();
+const recale=n=>{if(document.hidden||!bon||saisie()||zoom())return;if(scrollY||scrollX)scrollTo(0,0);
+if(n===0){if(court()){const y=$("main").scrollTop;document.body.style.display="none";void document.body.offsetHeight;document.body.style.display="";$("main").scrollTop=y;void innerHeight}}
+else if(n===1&&court()){vp.content=vc+",viewport-fit=cover";requestAnimationFrame(()=>{vp.content=vc})}};
 const retour=()=>{if(!bon||bon.vu||document.hidden)return;T.forEach(clearTimeout);T=[[80,0],[700,1],[1600,2]].map(([ms,n])=>setTimeout(()=>{recale(n);if(n===2)bon&&(bon.vu=1)},ms))};
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]');if(!a||zoom()||saisie())return;
-const h=bon&&bon.w===innerWidth?Math.max(bon.h,innerHeight):innerHeight;bon={w:innerWidth,h};rt.style.height=h+"px";J="";note("Écran, lien "+(++no)+" : départ "+innerHeight+", figé "+h)},true);
+const h=bon&&bon.w===innerWidth?Math.max(bon.h,innerHeight):innerHeight;bon={w:innerWidth,h};rt.style.height=h+"px"},true);
 addEventListener("resize",()=>{if(bon&&innerWidth!==bon.w){bon=null;rt.style.height=""}else retour()});
 addEventListener("pageshow",retour);addEventListener("focus",retour);document.addEventListener("visibilitychange",retour)}
 
