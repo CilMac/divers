@@ -157,7 +157,7 @@ body{--z:color-mix(in srgb,var(--p) 42%,#fff);--hv:color-mix(in srgb,var(--p) 80
 <li><b>Neutralité :</b> les couleurs des graphiques ne désignent aucun parti. Aucune note, aucune consigne de vote.</li>
 </ul>
 <p>Autres comparateurs utiles : <a href="https://dechiffrer2027.fr/">Déchiffrer 2027</a>, <a href="https://presidentielle-2027-comparatif.netlify.app/">Comparatif présidentielle 2027</a>, <a href="https://www.comprendrelapolitique.fr/programme-2027.html">Comprendre la politique</a>, <a href="https://lcp.fr/dossiers/presidentielle-2027-434148">dossier LCP</a>.</p>
-</div></div><p class="sg">par CilMac et Claude Opus 5.6<br>Dernière modification : <time id="maj" datetime="2026-12-31T13:47+01:00">31 décembre 2026 à 13 h 47</time><br><span id="ec" hidden></span></p></section>
+</div></div><p class="sg">par CilMac et Claude Opus 5.6<br>Dernière modification : <time id="maj" datetime="2026-12-31T14:02+01:00">31 décembre 2026 à 14 h 02</time><br><span id="ec" hidden></span></p></section>
 </main>
 <script>
 {
@@ -665,19 +665,17 @@ const DG=$("dg");$("mj").onclick=()=>{DG.showModal()};$("dx").onclick=()=>DG.clo
 $("vc").addEventListener("click",()=>{posL=null;$("voirP").open=true;$("main").scrollTop=0});
 // iPhone, appli de l'écran d'accueil : après la fermeture d'un lien externe, iOS garde une hauteur de page trop petite
 // (bug WebKit 244264, la rotation la rétablit). Rien au lancement : iOS y annonce brièvement une hauteur trop grande.
-// La bonne hauteur est celle de l'instant où l'on touche un lien externe ; on n'agit qu'au retour de ce lien.
-if(navigator.standalone===true){let bon=null,T=[];const vp=document.querySelector('meta[name=viewport]'),vc=vp.content,rt=document.documentElement;
-const calme=()=>!(window.visualViewport&&Math.abs(visualViewport.scale-1)>.01)&&!(document.activeElement&&document.activeElement.matches("input:not([type=checkbox]),textarea,select"));
-const note=(a,b,n)=>{const e=$("ec");e.hidden=false;e.textContent=`Écran recalé : ${a} > ${b} (${n})`};
-const lache=()=>{rt.style.height="";bon=null};
-const court=()=>bon&&calme()&&innerWidth===bon.w&&bon.h-innerHeight>4;
-const recale=n=>{if(document.hidden||!court()||rt.style.height)return;const a=innerHeight;if(scrollY||scrollX)scrollTo(0,0);
-if(n===0){const y=$("main").scrollTop;document.body.style.display="none";void document.body.offsetHeight;document.body.style.display="";$("main").scrollTop=y;if(!court())note(a,innerHeight,1)}
-else if(n===1){vp.content=vc+",viewport-fit=cover";requestAnimationFrame(()=>{vp.content=vc;setTimeout(()=>{if(!court())note(a,innerHeight,2)},120)})}
-else{rt.style.height=bon.h+"px";note(a,bon.h,3)}};
-const retour=()=>{if(!bon||document.hidden)return;T.forEach(clearTimeout);T=[[60,0],[350,0],[600,1],[1100,2]].map(([ms,n])=>setTimeout(()=>recale(n),ms))};
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]');if(a&&calme()&&!rt.style.height)bon={w:innerWidth,h:innerHeight}},true);
-addEventListener("resize",()=>{if(!bon)return;if(innerWidth!==bon.w||(rt.style.height&&innerHeight>=bon.h-4))lache();else retour()});
+// Dès qu'on touche un lien externe, la page fige sa hauteur du moment, et la garde jusqu'à la prochaine rotation.
+if(navigator.standalone===true){let bon=null,T=[],J="",no=0;const vp=document.querySelector('meta[name=viewport]'),vc=vp.content,rt=document.documentElement;
+const saisie=()=>!!(document.activeElement&&document.activeElement.matches("input:not([type=checkbox]),textarea,select")),zoom=()=>!!(window.visualViewport&&Math.abs(visualViewport.scale-1)>.01);
+const note=t=>{J+=t;const e=$("ec");e.hidden=false;e.textContent=J},court=()=>bon&&innerWidth===bon.w&&bon.h-innerHeight>4&&!saisie()&&!zoom();
+const recale=n=>{if(document.hidden||!bon||saisie()||zoom())return;if(scrollY||scrollX){note(", glissé "+Math.round(scrollY));scrollTo(0,0)}
+if(n===0){note(", retour "+innerHeight);if(court()){const y=$("main").scrollTop;document.body.style.display="none";void document.body.offsetHeight;document.body.style.display="";$("main").scrollTop=y;note(", a "+innerHeight)}}
+else if(n===1&&court()){vp.content=vc+",viewport-fit=cover";requestAnimationFrame(()=>{vp.content=vc;setTimeout(()=>note(", b "+innerHeight),150)})}};
+const retour=()=>{if(!bon||bon.vu||document.hidden)return;T.forEach(clearTimeout);T=[[80,0],[700,1],[1600,2]].map(([ms,n])=>setTimeout(()=>{recale(n);if(n===2)bon&&(bon.vu=1)},ms))};
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="http"]');if(!a||zoom()||saisie())return;
+const h=bon&&bon.w===innerWidth?Math.max(bon.h,innerHeight):innerHeight;bon={w:innerWidth,h};rt.style.height=h+"px";J="";note("Écran, lien "+(++no)+" : départ "+innerHeight+", figé "+h)},true);
+addEventListener("resize",()=>{if(bon&&innerWidth!==bon.w){bon=null;rt.style.height=""}else retour()});
 addEventListener("pageshow",retour);addEventListener("focus",retour);document.addEventListener("visibilitychange",retour)}
 
 
